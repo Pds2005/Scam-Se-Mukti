@@ -18,10 +18,14 @@ document.addEventListener("DOMContentLoaded", () => {
   const toggleMenu = (open) => {
     sidebar.classList.toggle("open", open);
     scrim.classList.toggle("show", open);
+    document.body.classList.toggle("no-scroll", open);
   };
   const menuBtn = document.getElementById("menuBtn");
   if (menuBtn) menuBtn.addEventListener("click", () => toggleMenu(!sidebar.classList.contains("open")));
   if (scrim) scrim.addEventListener("click", () => toggleMenu(false));
+  // close the drawer after tapping a link, or with Esc
+  if (sidebar) sidebar.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => toggleMenu(false)));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggleMenu(false); });
 
   /* ---- alerts dropdown ---- */
   const bellDrop = document.getElementById("bellDrop");
