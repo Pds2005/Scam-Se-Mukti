@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="dash-grid">
+  <div class="dash-main">
+
+    <section class="panel hero">
+      <div class="hero-text">
+        <div class="eyebrow">No login · No sign-up</div>
+        <h1>Check it before you trust it</h1>
+        <p>Paste a message, link or chat, or upload a QR code.<br>Get a plain-language verdict in seconds.</p>
+        <div class="chips">
+          <span class="chip">{{ icon('zap', 22) }}<span>Instant<br>analysis</span></span>
+          <span class="chip">{{ icon('cpu', 22) }}<span>ML-assisted<br>detection</span></span>
+          <span class="chip">{{ icon('shield-check', 22) }}<span>Passwords are<br>never saved</span></span>
+        </div>
+      </div>
+      <img class="hero-art" src="{{ url_for('static', filename='images/hero.svg') }}" alt="">
+    </section>
+
+    <section class="panel quick">
+      <div class="panel-head">
+        <span class="head-ico">{{ icon('bolt', 28) }}</span>
+        <div><h2>Quick Scan</h2><p class="muted">Pick a tool, or paste anything into the search bar above</p></div>
+      </div>
+      <div class="tool-grid">
+        {% for t in tools %}
+        <a class="tool-card" href="{{ url_for('scan_page', tool=t.key) }}">
+          <span class="tool-ico">{{ icon(t.icon, 30) }}</span>
+          <h3>{{ t.label }}</h3>
+          <p>{{ t.desc }}</p>
+          <span class="tool-foot"><span class="tool-input">{{ t.input }}</span><span class="go">{{ icon('arrow', 16) }}</span></span>
+        </a>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="dash-side">
+    <section class="panel status">
+      <div class="status-top">
+        <span class="status-shield">{{ icon('shield-check', 56) }}</span>
+        <div>
+          <h3>System Status</h3>
+          {% if db_ok %}
+            <div class="status-line ok"><i class="dot"></i> All Systems Operational</div>
+          {% else %}
+            <div class="status-line warn"><i class="dot"></i> Running without database</div>
+          {% endif %}
+          <div class="muted tiny">Trained models loaded: {{ models_loaded }}/{{ models_total }}</div>
+        </div>
+      </div>
+      <div class="status-stats">
+        <div class="stat">{{ icon('lock', 30) }}<div><span class="muted">Total Scans</span><b>{{ stats.total_scans }}</b></div></div>
+        <div class="stat">{{ icon('shield-check', 30) }}<div><span class="muted">Threats Detected</span><b>{{ threats }}</b></div></div>
+      </div>
+    </section>
+
+    <section class="panel activity">
+      <div class="panel-head between">
+        <h3 class="with-ico">{{ icon('history', 24) }} Recent Activity</h3>
+        <a class="link-sm" href="{{ url_for('history') }}">View All {{ icon('arrow', 12) }}</a>
+      </div>
+      <ul class="activity-list">
+        {% for r in recent %}
+        <li>
+          <span class="act-ico v-{{ r.verdict }}">{{ icon(r.scan_type|type_icon, 22) }}</span>
+          <div class="act-main">
+            <span class="act-title">{{ r.scan_type|type_label }}</span>
+            <span class="pill v-{{ r.verdict }}">{{ r.verdict|verdict_label }}</span>
+          </div>
+          <span class="act-time">{{ r.created_at|time_ago }}</span>
+        </li>
+        {% else %}
+        <li class="empty">No scans yet. Run your first scan from Quick Scan.</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="panel overview">
+      <div class="panel-head between">
+        <h3 class="with-ico">{{ icon('chart', 24) }} Threat Overview</h3>
+        <form method="get" action="{{ url_for('index') }}">
+          <select name="range" onchange="this.form.submit()" aria-label="Time range">
+            <option value="7" {{ 'selected' if range_days == '7' }}>Last 7 Days</option>
+            <option value="30" {{ 'selected' if range_days == '30' }}>Last 30 Days</option>
+            <option value="all" {{ 'selected' if range_days == 'all' }}>All time</option>
+          </select>
+        </form>
+      </div>
+      <div class="overview-body">
+        <div class="donut" style="background: {{ overview.gradient }}">
+          <div class="donut-hole"><b>{{ overview.total }}</b><span>Scans</span></div>
+        </div>
+        <ul class="legend">
+          <li><i class="dot high"></i> High Risk <b>{{ overview.high }} ({{ overview.high_pct }}%)</b></li>
+          <li><i class="dot medium"></i> Medium Risk <b>{{ overview.medium }} ({{ overview.medium_pct }}%)</b></li>
+          <li><i class="dot low"></i> Low Risk <b>{{ overview.low }} ({{ overview.low_pct }}%)</b></li>
+        </ul>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Scan Result{% endblock %}
+{% block content %}
+{% if result.valid and scan_type == 'password' %}
+  {% set verdict = {'very strong':'safe','strong':'safe','moderate':'suspicious'}.get(result.strength, 'dangerous') %}
+  {% set label = result.strength|upper %}
+  {% set shown_score = result.score %}
+{% elif result.valid %}
+  {% set verdict = explanation.verdict or result.verdict %}
+  {% set label = verdict|verdict_label|upper %}
+  {% set shown_score = explanation.risk_score if explanation.risk_score is not none else result.risk_score %}
+{% endif %}
+<div class="page-narrow">
+  <a class="back-link" href="{{ url_for('scan_page', tool=scan_type if scan_type in ('message','email','conversation','url','qrcode','password') else 'url') }}">&larr; New scan</a>
+  <h1>{{ scan_type|type_label }} Result</h1>
+
+  {% if not result.valid %}
+    <div class="alert alert-error">{{ result.error }}</div>
+  {% else %}
+    <section class="panel verdict-panel v-{{ verdict }}">
+      <div class="score-ring" style="--pct: {{ shown_score if shown_score is not none else 0 }}">
+        <div class="score-inner"><b>{{ shown_score|round|int }}</b><span>{{ 'strength' if scan_type == 'password' else 'risk' }}</span></div>
+      </div>
+      <div>
+        <div class="verdict-label">{{ label }}</div>
+        <p class="summary">{{ explanation.summary }}</p>
+      </div>
+    </section>
+
+    {% if explanation.confidence_note %}
+      <div class="alert alert-info">{{ explanation.confidence_note }}</div>
+    {% endif %}
+
+    <section class="panel">
+      <h2>Why this verdict?</h2>
+      <ul class="signal-list">
+        {% for detail in explanation.details %}<li>{{ detail }}</li>{% endfor %}
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Recommended actions</h2>
+      <ul class="recommendation-list">
+        {% for rec in recommendations %}<li>{{ rec }}</li>{% else %}<li>No special action needed.</li>{% endfor %}
+      </ul>
+    </section>
+
+    {% if scan_type == 'website' %}
+    <section class="panel"><h2>Live checks</h2>
+      <table class="details-table">
+        <tr><td>SSL valid</td><td>{{ result.ssl.get('valid', 'unknown') }}</td></tr>
+        <tr><td>Domain age (days)</td><td>{{ result.domain_age.get('age_days', 'unknown') }}</td></tr>
+        <tr><td>Redirects</td><td>{{ result.redirects.get('num_redirects', 'unknown') }}</td></tr>
+      </table></section>
+    {% endif %}
+
+    {% if scan_type == 'password' %}
+    <section class="panel"><h2>Composition</h2>
+      <table class="details-table">
+        {% for key, value in result.composition.items() %}<tr><td>{{ key|replace('_',' ')|capitalize }}</td><td>{{ 'Yes' if value else 'No' }}</td></tr>{% endfor %}
+        <tr><td>Strength</td><td>{{ result.strength|capitalize }}</td></tr>
+        <tr><td>Entropy</td><td>{{ result.entropy_bits }} bits</td></tr>
+      </table></section>
+    {% endif %}
+
+    {% if scan_type == 'conversation' %}
+    <section class="panel"><h2>Conversation breakdown</h2>
+      <table class="details-table">
+        <tr><td>Messages analyzed</td><td>{{ result.message_count }}</td></tr>
+        <tr><td>Likely scam type</td><td>{{ result.scam_type_label }}</td></tr>
+        <tr><td>Build-up-then-ask pattern</td><td>{{ "Yes" if result.escalation_pattern_detected else "No" }}</td></tr>
+      </table>
+      {% if result.flagged_messages %}
+        <h2>Flagged messages</h2>
+        <ul class="signal-list">
+          {% for fm in result.flagged_messages %}<li>"{{ fm.text }}" — matched: {{ fm.matched|join(', ') }}</li>{% endfor %}
+        </ul>
+      {% endif %}</section>
+    {% endif %}
+
+    {% if scan_type == 'qrcode' %}
+    <section class="panel"><h2>Decoded QR code(s)</h2>
+      {% for payload in result.payloads %}
+        <div class="qr-item v-{{ payload.verdict }}">
+          <div class="qr-head"><span class="pill v-{{ payload.verdict }}">{{ payload.verdict|verdict_label }}</span>
+            <b>{{ payload.payload_type|upper }}</b> · risk {{ payload.risk_score }}/100</div>
+          <div class="qr-content">{{ payload.raw_content }}</div>
+          <ul class="signal-list">{% for s in payload.triggered_signals %}<li>{{ s }}</li>{% endfor %}</ul>
+        </div>
+      {% endfor %}</section>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Scan History{% endblock %}
+{% block content %}
+<div class="page-wide">
+  <div class="page-head"><span class="tool-ico">{{ icon('history', 34) }}</span>
+    <div><h1>Scan History</h1><p class="muted">Everything you've checked, newest first.</p></div></div>
+
+  {% if not db_ok %}<div class="alert alert-error">The database isn't reachable, so history can't be shown right now.</div>{% endif %}
+
+  <div class="filters">
+    <a href="{{ url_for('history') }}" class="{{ 'active' if not scan_type }}">All</a>
+    {% for t in filter_types %}
+      <a href="{{ url_for('history', type=t) }}" class="{{ 'active' if scan_type == t }}">{{ t|type_label|replace(' Scan','') }}</a>
+    {% endfor %}
+  </div>
+
+  <section class="panel table-panel">
+    <table class="details-table">
+      <tr><th>Type</th><th>Input</th><th>Risk</th><th>Verdict</th><th>When</th></tr>
+      {% for r in records %}
+      <tr>
+        <td><span class="cell-ico">{{ icon(r.scan_type|type_icon, 18) }} {{ r.scan_type|type_label|replace(' Scan','') }}</span></td>
+        <td class="cell-input">{{ r.input_summary }}</td>
+        <td>{{ r.risk_score|round(1) }}</td>
+        <td><span class="pill v-{{ r.verdict }}">{{ r.verdict|verdict_label }}</span></td>
+        <td class="muted">{{ r.created_at|time_ago }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty">No scans recorded yet.</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+
+  <div class="pagination">
+    {% if page > 1 %}<a href="{{ url_for('history', page=page-1, type=scan_type) }}">&larr; Prev</a>{% endif %}
+    <span>Page {{ page }}</span>
+    {% if has_next %}<a href="{{ url_for('history', page=page+1, type=scan_type) }}">Next &rarr;</a>{% endif %}
+  </div>
+
+  <form action="{{ url_for('history_clear') }}" method="post" data-confirm="Clear all scan history?">
+    <button type="submit" class="btn danger">{{ icon('trash', 18) }} Clear history</button>
+  </form>
+</div>
+{% endblock %}

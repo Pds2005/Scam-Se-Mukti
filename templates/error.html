@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block content %}
+<div class="page-narrow center">
+  <section class="panel">
+    <span class="tool-ico big">{{ icon('alert', 44) }}</span>
+    <h1>{{ code }}</h1>
+    <p class="muted">{{ message }}</p>
+    <a class="btn" href="{{ url_for('index') }}">Back to Dashboard</a>
+  </section>
+</div>
+{% endblock %}

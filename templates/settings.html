@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% from '_icons.html' import icon %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-narrow">
+  <div class="page-head"><span class="tool-ico">{{ icon('settings', 34) }}</span>
+    <div><h1>Settings</h1><p class="muted">Make {{ app_name }} look and behave the way you like.</p></div></div>
+
+  <section class="panel">
+    <h2>Appearance</h2>
+    <p class="muted">Pick a theme. Your choice is remembered in this browser.</p>
+    <div class="theme-choices">
+      <button type="button" class="btn-outline" data-set-theme="dark">{{ icon('moon', 18) }} Dark</button>
+      <button type="button" class="btn-outline" data-set-theme="light">{{ icon('sun', 18) }} Light</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Your data</h2>
+    <p class="muted">Scan history is stored in a local SQLite file on this server (data/scam_se_mukti.db). Passwords are never saved — only a placeholder with the length.</p>
+    <form action="{{ url_for('history_clear') }}" method="post" data-confirm="Clear all scan history?">
+      <button type="submit" class="btn danger">{{ icon('trash', 18) }} Clear scan history</button>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>About</h2>
+    <p class="muted"><b>{{ app_name }}</b> v{{ app_version }} — "scam se mukti" means freedom from scams. It checks messages, emails, links, QR codes, conversations and passwords for warning signs, and explains every verdict in plain language.</p>
+  </section>
+</div>
+{% endblock %}
