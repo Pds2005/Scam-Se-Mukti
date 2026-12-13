@@ -3,7 +3,8 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#03100e">
   <title>{% block title %}Dashboard{% endblock %} — {{ app_name }}</title>
   <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}">
   <script>
@@ -33,6 +34,7 @@
           <span class="sb-type" id="sbType" hidden></span>
           <button type="button" class="sb-clear" id="sbClear" aria-label="Clear" hidden>{{ icon('close', 16) }}</button>
           <kbd id="sbKbd">Ctrl K</kbd>
+          <button type="submit" class="sb-go" id="sbGo">Scan</button>
         </div>
         <input type="hidden" name="kind" id="sbKind" value="">
         <div class="sb-panel" id="sbPanel" hidden>
