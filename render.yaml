@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: scam-se-mukti
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: TRUST_PROXY
+        value: "true"

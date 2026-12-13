@@ -1,0 +1,6 @@
+# Optional extras
+pytest>=8.0        # to run the pytest suite in tests/ (run.py test works without it)
+python-whois>=0.9  # domain-age lookup in the live website checker (skipped if missing)
+qrcode>=7.4        # only used by one test
+Pillow>=10.3       # only for qrcode
+datasets>=2.19     # only for `run.py setup --real` to fetch the conversation dataset

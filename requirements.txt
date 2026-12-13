@@ -1,0 +1,12 @@
+# Core (everything the app + training needs)
+Flask>=3.0
+scikit-learn>=1.4
+pandas>=2.1
+numpy>=1.26
+joblib>=1.3
+requests>=2.31
+opencv-python-headless>=4.9   # QR decoding + QR sample-data generation
+python-dotenv>=1.0
+
+# Production web server (works on Windows/Linux/macOS)
+waitress>=3.0
